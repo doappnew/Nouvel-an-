@@ -189,12 +189,12 @@ function resize(){
   dust=Array.from({length:Math.min(60,W/10+20)*k|0},()=>({x:R(0,W),y:R(0,H),r:R(3,9),v:R(8,28),p:R(0,7)}));
 }
 addEventListener("resize",resize); resize();
-function burst(x,y,n=90,power=1){
+function burst(x,y,n=90,power=1,long=1){
   if(calm) n=24; if(weak) n=n*.6|0;
-  const c=pick(COL), sp=Math.min(W,H)*.55*power;
+  const c=pick(COL), sp=Math.min(Math.max(W,H*.75),H)*.62*power;
   for(let i=0;i<n;i++){const a=i/n*6.283+R(-.05,.05),v=sp*R(.35,1);
-    sparks.push({x,y,px:x,py:y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:R(.9,1.7),t:0,c:Math.random()<.25?"#fff":c})}
-  if(sparks.length>1200) sparks.splice(0,sparks.length-1200);
+    sparks.push({x,y,px:x,py:y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:R(.9,1.7)*long,t:0,w:power>=.8?R(3,5):2,g:power>=.8&&i%(weak?4:2)===0,c:Math.random()<.25?"#fff":c})}
+  const cap=weak?1400:2400;if(sparks.length>cap) sparks.splice(0,sparks.length-cap);
 }
 function launch(x,y){rockets.push({x:x+R(-30,30),y:H+10,sx:0,tx:x,ty:y,t:0,d:R(.6,.9)});const r=rockets[rockets.length-1];r.sx=r.x}
 function rain(n){
@@ -220,20 +220,27 @@ function frame(now){
     cx.globalAlpha=1;cx.drawImage(sprite,r.x-10,r.y-10,20,20);
     sparks.push({x:r.x,y:r.y,px:r.x,py:r.y+6,vx:R(-20,20),vy:R(20,80),life:.45,t:0,c:"#f5cd6b"});
     if(k>=1){burst(r.tx,r.ty);boom(.1);return false}return true});
-  if(comet){const m=comet;m.t+=dt;const k=Math.min(m.t/m.d,1),e=k*k*(3-2*k),y=m.y0+(m.y1-m.y0)*e,x=m.x+Math.sin(k*14)*4*(1-k);
-    const fade=m.t<m.d?1:Math.max(0,1-(m.t-m.d)/.5);
-    if(fade>0){const g=cx.createLinearGradient(0,m.y0,0,y);g.addColorStop(0,"rgba(245,190,70,0)");g.addColorStop(.5,"rgba(245,205,107,.55)");g.addColorStop(1,"#fff");
-      cx.strokeStyle=g;cx.lineCap="round";
-      for(const [w,a] of [[34,.18],[16,.45],[5,1]]){cx.globalAlpha=a*fade;cx.lineWidth=w;cx.beginPath();cx.moveTo(m.x,m.y0);cx.lineTo(x,y);cx.stroke()}
-      const r=28+22*k+Math.sin(T*40)*5;cx.globalAlpha=fade;cx.drawImage(sprite,x-r,y-r,r*2,r*2);
-      if(k<1)for(let i=0;i<4;i++)sparks.push({x,y,px:x,py:y,vx:R(-90,90),vy:R(20,220),life:R(.4,.9),t:0,c:pick(COL)});
+  if(comet){const m=comet;m.t+=dt;const k=Math.min(m.t/m.d,1),a=Math.min(k/.5,1),e=1-Math.pow(1-a,2.2);
+    const speed=calm?0:Math.max(0,Math.min(1,(k-.25)/.35));             /* le ciel défile : la lueur file très loin */
+    const y=m.y0+(m.y1-m.y0)*e, x=m.x+Math.sin(T*9)*5*(1-k), base=m.y0+speed*(H+60-m.y0);
+    const fade=m.t<m.d?1:Math.max(0,1-(m.t-m.d)/.7);
+    if(speed&&m.t<m.d){cx.strokeStyle="#fff0bd";cx.lineWidth=1.6;for(const st of stars){st.y+=(500+st.r*700)*speed*dt;if(st.y>H){st.y=0;st.x=R(0,W)}
+      cx.globalAlpha=.5*speed;cx.beginPath();cx.moveTo(st.x,st.y);cx.lineTo(st.x,st.y-70*speed*st.r);cx.stroke()}}
+    if(fade>0){const g=cx.createLinearGradient(0,base,0,y);g.addColorStop(0,"rgba(245,160,50,0)");g.addColorStop(.45,"rgba(245,205,107,.7)");g.addColorStop(1,"#fff");
+      cx.strokeStyle=g;cx.lineCap="round";const pulse=1+.12*Math.sin(T*30), grow=.5+.5*Math.min(1,k*2);
+      for(const [w,o] of [[120,.07],[76,.14],[44,.3],[24,.65],[10,1]]){cx.globalAlpha=o*fade;cx.lineWidth=w*pulse*grow;cx.beginPath();cx.moveTo(m.x,base);cx.lineTo(x,y);cx.stroke()}
+      const len=base-y;
+      for(let s2=0;s2<2;s2++){cx.globalAlpha=.85*fade;for(let i=0;i<26;i++){const f=i/26,px=x+Math.sin(f*14-T*16+s2*Math.PI)*(12+f*38),py=y+len*f,z=9*(1-f)+3;cx.drawImage(sprite,px-z,py-z,z*2,z*2)}}
+      const r=(55+40*k)*pulse;cx.globalAlpha=fade;cx.drawImage(sprite,x-r,y-r,r*2,r*2);cx.drawImage(sprite,x-r*.5,y-r*.5,r,r);
+      cx.strokeStyle="#fff0bd";cx.lineWidth=2;for(let i=0;i<8;i++){const an=i*.785+T*2,l=r*(1.3+.4*Math.sin(T*20+i));cx.globalAlpha=.55*fade;cx.beginPath();cx.moveTo(x,y);cx.lineTo(x+Math.cos(an)*l,y+Math.sin(an)*l);cx.stroke()}
+      if(k<1){const n=weak?7:14;for(let i=0;i<n;i++){const yy=y+Math.pow(Math.random(),2)*len*.6;sparks.push({x:x+R(-12,12),y:yy,px:x,py:yy,vx:R(-190,190),vy:R(0,260)+speed*260,life:R(.5,1.3),t:0,c:pick(COL)})}}
     } else comet=null;
     if(k>=1&&!m.done){m.done=true;explode(x,m.y1)}}
-  if(flash){flash.t+=dt;const a=1-flash.t/.7;if(a<=0)flash=null;else{const g=cx.createRadialGradient(flash.x,flash.y,0,flash.x,flash.y,Math.max(W,H));
+  if(flash){flash.t+=dt;const a=1-flash.t/1.1;if(a<=0)flash=null;else{const g=cx.createRadialGradient(flash.x,flash.y,0,flash.x,flash.y,Math.max(W,H));
     g.addColorStop(0,"rgba(255,250,225,1)");g.addColorStop(.3,"rgba(245,205,107,.45)");g.addColorStop(1,"rgba(245,205,107,0)");cx.globalAlpha=a*a*(calm?.3:1);cx.fillStyle=g;cx.fillRect(0,0,W,H)}}
   cx.lineWidth=2;cx.lineCap="round";
   sparks=sparks.filter(p=>{p.t+=dt;if(p.t>p.life)return false;p.px=p.x;p.py=p.y;p.vx*=1-1.8*dt;p.vy=p.vy*(1-1.8*dt)+110*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;
-    cx.globalAlpha=1-p.t/p.life;cx.strokeStyle=p.c;cx.beginPath();cx.moveTo(p.px-p.vx*.03,p.py-p.vy*.03);cx.lineTo(p.x,p.y);cx.stroke();return true});
+    cx.globalAlpha=1-p.t/p.life;cx.strokeStyle=p.c;const tail=p.w?.09:.03;cx.lineWidth=p.w||2;cx.beginPath();cx.moveTo(p.px-p.vx*tail,p.py-p.vy*tail);cx.lineTo(p.x,p.y);cx.stroke();if(p.g){const z=7+3*Math.sin(T*25+p.x);cx.drawImage(sprite,p.x-z,p.y-z,z*2,z*2)}return true});
   for(const d of digits){const k=Math.min(1,d.k*dt);d.x+=(d.tx-d.x)*k;d.y+=(d.ty-d.y)*k;cx.globalAlpha=(.7+.3*Math.sin(T*8+d.p))*(d.a??1);
     if(d.out){d.a=(d.a??1)-dt*1.4;d.ty-=60*dt}cx.drawImage(sprite,d.x-d.s,d.y-d.s,d.s*2,d.s*2)}
   digits=digits.filter(d=>(d.a??1)>0);
@@ -309,21 +316,23 @@ function reset(){timers.forEach(clearTimeout);timers=[];digits=[];confetti=[];sp
 function show(id){document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id===id));scrollTo(0,0)}
 function explode(x,y){
   flash={x,y,t:0};
-  burst(x,y,150,1.25);burst(x,y,90,.8);burst(x,y,50,.4);boom(.55);
-  if(navigator.vibrate)navigator.vibrate([60,40,120]);
-  later(()=>{burst(x-W*.28,y+H*.08,80,.7);boom(.22)},300);
-  later(()=>{burst(x+W*.28,y+H*.04,80,.7);boom(.22)},520);
-  later(()=>{formYear();rain(130);music()},750);
-  later(()=>{launch(W*.22,H*.18);launch(W*.78,H*.14)},1700);
-  later(()=>{digits.forEach(d=>d.out=true);reveal()},3600);
+  burst(x,y,240,1.9,1.5);burst(x,y,180,1.35,1.3);burst(x,y,120,.85);burst(x,y,70,.45);boom(.6);
+  if(navigator.vibrate)navigator.vibrate([120,50,180,50,120]);
+  if(!calm&&document.body.animate)document.body.animate([0,-9,8,-6,5,-3,0].map(v=>({transform:`translate(${v}px,${-v/2}px)`})),{duration:550});
+  [[-.3,.08,250],[.3,.05,420],[-.2,.3,650],[.24,.28,850],[0,-.03,1050],[-.34,.18,1250],[.34,.2,1400]].forEach(([dx,dy,ms],i)=>
+    later(()=>{burst(x+W*dx,y+H*dy+H*.04,110,.85,1.2);if(i%2===0)boom(.24)},ms));
+  later(()=>{flash={x,y:H*.3,t:0};burst(x,H*.3,200,1.6,1.7);boom(.45);rain(220)},1500);
+  later(()=>{formYear();music()},2300);
+  later(()=>{launch(W*.22,H*.18);launch(W*.78,H*.14);launch(W*.5,H*.1)},3200);
+  later(()=>{digits.forEach(d=>d.out=true);reveal()},5200);
 }
 function open_(){
   if($("#seal").classList.contains("go"))return;
   audio();
   const r=$("#seal").getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2;
   $("#home").classList.add("leaving");$("#seal").classList.add("go");
-  comet={x,y0:y,y1:H*.2,t:0,d:calm?.2:2};rise(2);
-  if(navigator.vibrate)navigator.vibrate(30);
+  comet={x,y0:y,y1:H*.17,t:0,d:calm?.2:4};rise(4);
+  if(navigator.vibrate)navigator.vibrate(40);
 }
 function reveal(){
   const c=$("#card");c.textContent="";$("#after").hidden=true;

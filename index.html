@@ -40,6 +40,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 .team li:last-child:nth-child(odd){grid-column:1/-1}
 .dedi{font:400 17px/1.5 var(--serif);margin-top:10px;opacity:.95}
 .dedi b{display:block;font:600 clamp(28px,8.4vw,46px)/1.2 var(--serif);color:var(--gold);letter-spacing:.04em}
+.label{display:block;font:italic 400 18px var(--serif);opacity:.85}
 #home>*{transition:opacity .9s}
 #home.leaving>*{opacity:0;pointer-events:none}
 /* accueil */
@@ -115,8 +116,8 @@ dialog .actions{margin-bottom:0}
 
 <main id="home" class="screen on">
   <div>
-    <p class="teaser">Une surprise de vos administrateurs 🎆<br>pour</p>
-    <p class="dedi"><b>LES ÉLUS DU WEB3</b>et toute la communauté Pi Network</p>
+    <p class="teaser">Une surprise de vos administrateurs 🎆</p>
+    <p class="dedi"><span class="label">Dédicace</span><b>LES ÉLUS DU WEB3</b>et à la communauté Pi Network</p>
   </div>
   <div class="center">
     <button class="seal" id="seal" aria-label="Ouvrir ma surprise du Nouvel An"><span class="gold">2027</span></button>
@@ -130,8 +131,9 @@ dialog .actions{margin-bottom:0}
 </main>
 
 <main id="wish" class="screen">
+  <p class="dedi label">Dédicace</p>
   <p class="brand">Les Élus du Web3</p>
-  <p class="dedi">et à toute la communauté Pi Network</p>
+  <p class="dedi">et à la communauté Pi Network</p>
   <h1 class="gold">2027</h1>
   <div class="card reveal" id="card" aria-live="polite"></div>
   <div id="after" hidden style="width:100%">
@@ -359,7 +361,7 @@ const THOUGHTS=["Osez le premier pas : il compte plus que la perfection.","Prene
 /* ---------- partage : toujours les mêmes vœux, sans saisie de nom ---------- */
 const link=()=>SITE_URL||location.href.split("#")[0];
 function share(){
-  const u="https://wa.me/?text="+encodeURIComponent("✨ Les administrateurs des *ÉLUS DU WEB3* ont une surprise du Nouvel An 2027 pour vous et pour toute la communauté Pi Network ! 🎆\nOuvrez-la ici 👇\n"+link());
+  const u="https://wa.me/?text="+encodeURIComponent("✨ Les administrateurs des *ÉLUS DU WEB3* ont une surprise du Nouvel An 2027 pour vous et pour la communauté Pi Network ! 🎆\nOuvrez-la ici 👇\n"+link());
   if(!window.open(u,"_blank"))location.href=u;
 }
 document.querySelectorAll("[data-share]").forEach(b=>b.onclick=share);

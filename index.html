@@ -32,12 +32,16 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 .btn{min-height:52px;padding:12px 26px;border-radius:99px;font-weight:700;border:1px solid rgba(245,205,107,.55);background:rgba(7,7,11,.55)}
 .btn.main{background:linear-gradient(120deg,#d9a43e,#fbe39a 50%,#d9a43e);color:var(--black);border:0;box-shadow:0 8px 30px rgba(245,205,107,.3)}
 .btn.wa{background:#1faf54;border:0;color:#fff}
-.brand{font:600 clamp(19px,5.6vw,30px)/1.3 var(--serif);letter-spacing:.12em;color:var(--gold);text-transform:uppercase}
+.brand{font:600 clamp(27px,8.2vw,46px)/1.2 var(--serif);letter-spacing:.05em;color:var(--gold);text-transform:uppercase}
 .team{width:100%;max-width:460px;margin:28px auto 8px;padding:20px 14px;border-radius:24px;background:rgba(7,7,11,.66);border:1px solid rgba(245,205,107,.35);font:400 18px var(--serif)}
 .team strong{display:block;font:400 clamp(40px,11vw,56px)/1.35 var(--script);color:var(--gold)}
 .team ul{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
 .team li{padding:9px 4px;border-radius:12px;border:1px solid rgba(245,205,107,.25);font:600 18px var(--serif)}
 .team li:last-child:nth-child(odd){grid-column:1/-1}
+.dedi{font:400 17px/1.5 var(--serif);margin-top:10px;opacity:.95}
+.dedi b{display:block;font:600 clamp(28px,8.4vw,46px)/1.2 var(--serif);color:var(--gold);letter-spacing:.04em}
+#home>*{transition:opacity .9s}
+#home.leaving>*{opacity:0;pointer-events:none}
 /* accueil */
 #home{justify-content:space-between;gap:14px}
 .teaser{font:600 clamp(24px,6.5vw,40px)/1.2 var(--serif);max-width:18em;margin-top:2vh}
@@ -50,8 +54,8 @@ box-shadow:0 0 0 8px rgba(245,205,107,.08),0 0 60px rgba(245,205,107,.45),inset 
 @keyframes breathe{50%{transform:scale(1.045)}}
 @keyframes ring{from{transform:scale(.95);opacity:.9}to{transform:scale(1.3);opacity:0}}
 .seal span{font:600 min(15vw,8vh,66px)/1 var(--serif);pointer-events:none}
-.seal.go{animation:launch .7s ease-in forwards}
-@keyframes launch{30%{transform:scale(1.15)}to{transform:scale(0);opacity:0}}
+.seal.go{animation:launch 1s ease-in forwards}
+@keyframes launch{25%{transform:scale(1.15);box-shadow:0 0 120px 40px rgba(255,225,140,.85)}to{transform:scale(.2);opacity:0}}
 .hint{font-weight:700;font-size:18px;color:var(--gold2);margin-top:30px}
 .center{display:flex;flex-direction:column;align-items:center}
 .cd{display:flex;gap:8px;justify-content:center}
@@ -107,29 +111,34 @@ dialog .actions{margin-bottom:0}
 </head>
 <body>
 <canvas id="fx" aria-hidden="true"></canvas>
-<button id="snd" aria-label="Activer le son" aria-pressed="false">🔇</button>
-<div id="count" aria-hidden="true"></div>
+<button id="snd" aria-label="Couper le son" aria-pressed="true">🔊</button>
 
 <main id="home" class="screen on">
-  <p class="teaser" id="teaser"></p>
+  <div>
+    <p class="teaser">Une surprise de vos administrateurs 🎆<br>pour</p>
+    <p class="dedi"><b>LES ÉLUS DU WEB3</b>et toute la communauté Pi Network</p>
+  </div>
   <div class="center">
     <button class="seal" id="seal" aria-label="Ouvrir ma surprise du Nouvel An"><span class="gold">2027</span></button>
-    <p class="hint" id="hint"></p>
+    <p class="hint">Touchez le sceau doré ✨</p>
   </div>
   <div class="center">
     <p class="note" id="cdTitle">Avant le grand passage</p>
     <div class="cd" id="cd"></div>
-    <button class="link" data-create>Partager les vœux</button>
+    <button class="link" data-share>Partager sur WhatsApp</button>
   </div>
 </main>
 
 <main id="wish" class="screen">
   <p class="brand">Les Élus du Web3</p>
+  <p class="dedi">et à toute la communauté Pi Network</p>
   <h1 class="gold">2027</h1>
   <div class="card reveal" id="card" aria-live="polite"></div>
   <div id="after" hidden style="width:100%">
     <div class="actions">
-      <button class="btn main" data-create id="cta"></button>
+      <button class="btn wa" data-share>Partager sur WhatsApp</button>
+      <button class="btn" id="copy">Copier le lien</button>
+      <p id="status" role="status"></p>
       <button class="btn" id="replay">↻ Revoir la surprise</button>
     </div>
     <section class="cal" aria-labelledby="calT">
@@ -142,21 +151,6 @@ dialog .actions{margin-bottom:0}
   </div>
 </main>
 
-<dialog id="dlg" aria-labelledby="dlgT">
-  <button class="close" aria-label="Fermer">×</button>
-  <h2 id="dlgT">Partager les vœux 2027</h2>
-  <form id="form">
-    <label for="fTo">Prénom du membre (facultatif)</label>
-    <input type="text" id="fTo" maxlength="30" autocomplete="off" placeholder="Vide = pour toute la communauté">
-    <div class="actions">
-      <button type="button" class="btn wa" id="wa">Envoyer sur WhatsApp</button>
-      <button type="button" class="btn" id="copy">Copier le lien</button>
-      <button type="button" class="btn" id="preview">Voir l'aperçu</button>
-    </div>
-    <p id="status" role="status"></p>
-  </form>
-</dialog>
-
 <script>
 "use strict";
 /* Après mise en ligne, l'adresse est détectée automatiquement. Ne remplir que pour la forcer. */
@@ -164,29 +158,7 @@ const SITE_URL = "";
 const $ = s => document.querySelector(s);
 const MESSAGE = "Une nouvelle année commence, une nouvelle page s'ouvre et de nouvelles opportunités se présentent.\n\nQue janvier soit le commencement de douze mois remplis de bonheur, de santé, d'amour, de prospérité et de réussite.\n\nQue vos projets prennent vie, que vos efforts portent leurs fruits et que chaque jour vous apporte une nouvelle raison de sourire.\n\nEnsemble, continuons d'apprendre, de bâtir et de nous soutenir.\n\nBonne et heureuse année 2027 !";
 const ADMINS = ["Leader ADIKO","Leader KASSA","Leader Justine","Leader Médard","Leader Kouakou","Leader Sabin","Leader Jesougnon"];
-/* ---------- lien personnalisé (dans le fragment #, jamais envoyé au serveur) ---------- */
-const clean = (s,n) => typeof s==="string" ? s.trim().slice(0,n) : "";
-const enc = o => btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o)))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
-function readLink(){
-  const m = location.hash.match(/^#v=([\w-]+)/); if(!m) return {to:""};
-  try{
-    const b = atob(m[1].replace(/-/g,"+").replace(/_/g,"/"));
-    const o = JSON.parse(new TextDecoder().decode(Uint8Array.from(b,c=>c.charCodeAt(0))));
-    return {to:clean(o.d,30)};
-  }catch(e){return {to:"",broken:true}}
-}
-let data = readLink();
-addEventListener("hashchange",()=>location.reload());
-
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
-function renderHome(){
-  const t=$("#teaser"); t.textContent="";
-  if(data.to) t.append(el("b","",data.to), ", les administrateurs des ");
-  else t.append("Les administrateurs des ");
-  t.append(el("b","","ÉLUS DU WEB3"), " ont une surprise pour vous 🎆");
-  $("#hint").textContent="Touchez le sceau doré ✨";
-}
-
 /* ---------- compte à rebours ---------- */
 const midnight = new Date(2027,0,1).getTime();
 function tick(){
@@ -202,7 +174,7 @@ const cv=$("#fx"), cx=cv.getContext("2d");
 const calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
 const weak=(navigator.hardwareConcurrency||8)<=4;
 const COL=["#f5cd6b","#fff0bd","#ffffff","#d9a43e","#9fc0ff"];
-let W=0,H=0,dust=[],stars=[],sparks=[],rockets=[],confetti=[],digits=[],auto=false,nextAuto=0,last=0;
+let W=0,H=0,dust=[],stars=[],sparks=[],rockets=[],confetti=[],digits=[],comet=null,flash=null,auto=false,nextAuto=0,last=0;
 const R=(a,b)=>a+Math.random()*(b-a), pick=a=>a[Math.random()*a.length|0];
 const sprite=document.createElement("canvas"); sprite.width=sprite.height=32;
 {const g=sprite.getContext("2d"),r=g.createRadialGradient(16,16,0,16,16,16);r.addColorStop(0,"#fff");r.addColorStop(.25,"rgba(255,220,130,.9)");r.addColorStop(1,"rgba(245,190,70,0)");g.fillStyle=r;g.fillRect(0,0,32,32)}
@@ -220,8 +192,7 @@ function burst(x,y,n=90,power=1){
   const c=pick(COL), sp=Math.min(W,H)*.55*power;
   for(let i=0;i<n;i++){const a=i/n*6.283+R(-.05,.05),v=sp*R(.35,1);
     sparks.push({x,y,px:x,py:y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:R(.9,1.7),t:0,c:Math.random()<.25?"#fff":c})}
-  if(sparks.length>900) sparks.splice(0,sparks.length-900);
-  boom();
+  if(sparks.length>1200) sparks.splice(0,sparks.length-1200);
 }
 function launch(x,y){rockets.push({x:x+R(-30,30),y:H+10,sx:0,tx:x,ty:y,t:0,d:R(.6,.9)});const r=rockets[rockets.length-1];r.sx=r.x}
 function rain(n){
@@ -246,7 +217,18 @@ function frame(now){
   rockets=rockets.filter(r=>{r.t+=dt;const k=Math.min(r.t/r.d,1),e=1-(1-k)*(1-k);r.x=r.sx+(r.tx-r.sx)*e;r.y=H+10+(r.ty-H-10)*e;
     cx.globalAlpha=1;cx.drawImage(sprite,r.x-10,r.y-10,20,20);
     sparks.push({x:r.x,y:r.y,px:r.x,py:r.y+6,vx:R(-20,20),vy:R(20,80),life:.45,t:0,c:"#f5cd6b"});
-    if(k>=1){burst(r.tx,r.ty);return false}return true});
+    if(k>=1){burst(r.tx,r.ty);boom(.1);return false}return true});
+  if(comet){const m=comet;m.t+=dt;const k=Math.min(m.t/m.d,1),e=k*k*(3-2*k),y=m.y0+(m.y1-m.y0)*e,x=m.x+Math.sin(k*14)*4*(1-k);
+    const fade=m.t<m.d?1:Math.max(0,1-(m.t-m.d)/.5);
+    if(fade>0){const g=cx.createLinearGradient(0,m.y0,0,y);g.addColorStop(0,"rgba(245,190,70,0)");g.addColorStop(.5,"rgba(245,205,107,.55)");g.addColorStop(1,"#fff");
+      cx.strokeStyle=g;cx.lineCap="round";
+      for(const [w,a] of [[34,.18],[16,.45],[5,1]]){cx.globalAlpha=a*fade;cx.lineWidth=w;cx.beginPath();cx.moveTo(m.x,m.y0);cx.lineTo(x,y);cx.stroke()}
+      const r=28+22*k+Math.sin(T*40)*5;cx.globalAlpha=fade;cx.drawImage(sprite,x-r,y-r,r*2,r*2);
+      if(k<1)for(let i=0;i<4;i++)sparks.push({x,y,px:x,py:y,vx:R(-90,90),vy:R(20,220),life:R(.4,.9),t:0,c:pick(COL)});
+    } else comet=null;
+    if(k>=1&&!m.done){m.done=true;explode(x,m.y1)}}
+  if(flash){flash.t+=dt;const a=1-flash.t/.7;if(a<=0)flash=null;else{const g=cx.createRadialGradient(flash.x,flash.y,0,flash.x,flash.y,Math.max(W,H));
+    g.addColorStop(0,"rgba(255,250,225,1)");g.addColorStop(.3,"rgba(245,205,107,.45)");g.addColorStop(1,"rgba(245,205,107,0)");cx.globalAlpha=a*a*(calm?.3:1);cx.fillStyle=g;cx.fillRect(0,0,W,H)}}
   cx.lineWidth=2;cx.lineCap="round";
   sparks=sparks.filter(p=>{p.t+=dt;if(p.t>p.life)return false;p.px=p.x;p.py=p.y;p.vx*=1-1.8*dt;p.vy=p.vy*(1-1.8*dt)+110*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;
     cx.globalAlpha=1-p.t/p.life;cx.strokeStyle=p.c;cx.beginPath();cx.moveTo(p.px-p.vx*.03,p.py-p.vy*.03);cx.lineTo(p.x,p.y);cx.stroke();return true});
@@ -261,56 +243,104 @@ function frame(now){
 }
 requestAnimationFrame(frame);
 
-/* ---------- son (synthétisé, coupé par défaut) ---------- */
-let ac=null,sound=false;
+/* ---------- son (musique originale synthétisée) ---------- */
+let ac=null,master,verb,noise,sound=true,musicTimer=null,musicBus=null,nextBar=0,bar=0;
+function audio(){
+  if(ac){ac.resume();return}
+  const C=window.AudioContext||window.webkitAudioContext;if(!C)return;
+  ac=new C();
+  const comp=ac.createDynamicsCompressor();comp.connect(ac.destination);
+  master=ac.createGain();master.gain.value=sound?.9:0;master.connect(comp);
+  verb=ac.createConvolver();const n=ac.sampleRate*2.4,ir=ac.createBuffer(2,n,ac.sampleRate);
+  for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3)}
+  verb.buffer=ir;const wet=ac.createGain();wet.gain.value=.35;verb.connect(wet);wet.connect(master);
+  noise=ac.createBuffer(1,ac.sampleRate*3,ac.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+}
+const hz=m=>440*Math.pow(2,(m-69)/12);
+function out(node,bus,wet){node.connect(bus||master);if(wet)node.connect(verb)}
+function tone(f,at,d,v,type="sine",attack=.01,bus,wet=true){const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+attack);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);out(g,bus,wet);o.start(t);o.stop(t+d+.05);return o}
+function hiss(at,d,v,type,f0,f1,attack=.005){const t=ac.currentTime+at,src=ac.createBufferSource(),fl=ac.createBiquadFilter(),g=ac.createGain();src.buffer=noise;fl.type=type;
+  fl.frequency.setValueAtTime(f0,t);fl.frequency.exponentialRampToValueAtTime(f1,t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+attack);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  src.connect(fl);fl.connect(g);out(g,null,true);src.start(t,Math.random());src.stop(t+d+.05)}
+function rise(d){if(!ac||!sound)return;
+  hiss(0,d,.22,"bandpass",300,4200,d*.8);
+  const o=tone(220,0,d,.09,"sine",d*.7);o.frequency.exponentialRampToValueAtTime(1760,ac.currentTime+d)}
+function boom(v=.35){if(!ac||!sound)return;
+  const o=tone(120,0,.9,v,"sine",.005,null,false);o.frequency.exponentialRampToValueAtTime(38,ac.currentTime+.8);
+  hiss(0,1.3,v*1.2,"lowpass",3500,120);
+  for(let i=0;i<14;i++)hiss(R(.15,1.1),.05,v*R(.2,.55),"highpass",R(2500,6000),2500)}
+const CHORDS=[[60,64,67],[55,59,62],[57,60,64],[53,57,60]];
+const MELODY=[[76,79,84,79],[74,79,83,86],[84,81,76,81],[81,84,86,88]];
+function playBar(at){
+  const i=bar%4,ch=CHORDS[i],b=.62;
+  ch.forEach(n=>tone(hz(n),at,b*4.4,.035,"triangle",.5,musicBus));
+  tone(hz(ch[0]-12),at,b*3.8,.09,"sine",.05,musicBus,false);
+  [0,1,2,1,0,1,2,1].forEach((k,j)=>tone(hz(ch[k]+12),at+j*b/2,.55,.028,"sine",.008,musicBus));
+  MELODY[i].forEach((n,j)=>{tone(hz(n),at+j*b,1.4,.07,"sine",.008,musicBus);tone(hz(n+12),at+j*b,.6,.016,"sine",.005,musicBus)});
+  bar++;return b*4;
+}
+function music(){if(!ac||musicTimer)return;musicBus=ac.createGain();musicBus.connect(master);nextBar=ac.currentTime+.1;bar=0;
+  const pump=()=>{while(nextBar<ac.currentTime+1.2)nextBar+=playBar(nextBar-ac.currentTime)};pump();musicTimer=setInterval(pump,300)}
+function stopMusic(){clearInterval(musicTimer);musicTimer=null;if(musicBus){musicBus.gain.setTargetAtTime(0,ac.currentTime,.1);musicBus=null}}
 $("#snd").onclick=()=>{sound=!sound;const b=$("#snd");b.textContent=sound?"🔊":"🔇";b.setAttribute("aria-pressed",sound);b.setAttribute("aria-label",sound?"Couper le son":"Activer le son");
-  if(sound){ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();chime()}};
-function tone(f,t,d,v,type="sine"){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,ac.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+t+d);o.connect(g).connect(ac.destination);o.start(ac.currentTime+t);o.stop(ac.currentTime+t+d)}
-function chime(){if(sound)[523,659,784,1047,1319].forEach((f,i)=>tone(f,i*.13,1.2,.08))}
-function boom(){if(!sound)return;tone(R(70,110),0,.5,.18,"triangle");for(let i=0;i<6;i++)tone(R(900,3000),.08+i*R(.03,.07),.12,.02)}
+  if(sound)audio();if(master)master.gain.value=sound?.9:0};
+document.addEventListener("visibilitychange",()=>{if(ac)document.hidden?ac.suspend():ac.resume()});
+
+/* ---------- défilement automatique, arrêté dès que la personne touche l'écran ---------- */
+let follow=false,goal=null,pos=0,prev=0;
+function glide(now){
+  const dt=Math.min((now-prev)/1000||0,.05);prev=now;
+  if(follow&&goal){const max=document.documentElement.scrollHeight-innerHeight;
+    const to=Math.min(max,Math.max(0,goal===true?max:goal.getBoundingClientRect().bottom+scrollY-innerHeight*.82));
+    if(to>pos){pos=Math.min(to,pos+Math.min(90,Math.max(25,(to-pos)*.8))*dt);scrollTo(0,pos)}}
+  requestAnimationFrame(glide);
+}
+requestAnimationFrame(glide);
+const stopFollow=e=>{if(!e.target.closest||!e.target.closest("#snd,#seal"))follow=false};
+["touchstart","wheel","pointerdown","keydown"].forEach(n=>addEventListener(n,stopFollow,{passive:true}));
 
 /* ---------- déroulé de la surprise ---------- */
-let timers=[],run=0;
+let timers=[];
 const later=(f,ms)=>timers.push(setTimeout(f,calm?Math.min(ms,150):ms));
-function reset(){timers.forEach(clearTimeout);timers=[];digits=[];confetti=[];sparks=[];rockets=[];auto=false;$("#count").textContent=""}
+function reset(){timers.forEach(clearTimeout);timers=[];digits=[];confetti=[];sparks=[];rockets=[];comet=null;flash=null;auto=false;follow=false;goal=null;stopMusic()}
 function show(id){document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id===id));scrollTo(0,0)}
+function explode(x,y){
+  flash={x,y,t:0};
+  burst(x,y,150,1.25);burst(x,y,90,.8);burst(x,y,50,.4);boom(.55);
+  if(navigator.vibrate)navigator.vibrate([60,40,120]);
+  later(()=>{burst(x-W*.28,y+H*.08,80,.7);boom(.22)},300);
+  later(()=>{burst(x+W*.28,y+H*.04,80,.7);boom(.22)},520);
+  later(()=>{formYear();rain(130);music()},750);
+  later(()=>{launch(W*.22,H*.18);launch(W*.78,H*.14)},1700);
+  later(()=>{digits.forEach(d=>d.out=true);reveal()},3600);
+}
 function open_(){
   if($("#seal").classList.contains("go"))return;
-  $("#seal").classList.add("go"); chime();
-  if(navigator.vibrate) navigator.vibrate(30);
-  later(()=>{show("none")},650);
-  [3,2,1].forEach((n,i)=>later(()=>{$("#count").replaceChildren(el("span","",n));if(sound)tone(440+i*110,0,.35,.12)},700+i*800));
-  later(()=>{$("#count").textContent="";launch(W/2,H*.4)},3100);
-  later(()=>{burst(W*.2,H*.25);burst(W*.8,H*.3);formYear();rain(110);chime()},4000);
-  later(()=>{launch(W*.25,H*.18);launch(W*.75,H*.14)},4700);
-  later(()=>{digits.forEach(d=>d.out=true);reveal()},6600);
+  audio();
+  const r=$("#seal").getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2;
+  $("#home").classList.add("leaving");$("#seal").classList.add("go");
+  comet={x,y0:y,y1:H*.2,t:0,d:calm?.2:2};rise(2);
+  if(navigator.vibrate)navigator.vibrate(30);
 }
 function reveal(){
   const c=$("#card");c.textContent="";$("#after").hidden=true;
-  const items=[[el("h2","gold","Bienvenue en 2027 !"),1300]];
-  if(!data.to) items.push([el("h2","","Chers membres des Élus du Web3,"),1200]);
-  if(data.to){const n=el("p","name");n.setAttribute("aria-label",data.to);
-    let i=0;data.to.split(/(\s+)/).forEach(w=>{if(!w.trim()){n.append(" ");return}
-      const g=el("span");g.style.whiteSpace=w.length<14?"nowrap":"normal";
-      /* mot entier animé si écriture liée (arabe, etc.) */
-      const parts=/[^\u0000-\u024F\u1E00-\u1EFF’]/.test(w)?[w]:Array.from(w.normalize("NFC"));
-      parts.forEach(ch=>{const l=el("i","",ch);l.setAttribute("aria-hidden","true");l.style.animationDelay=(.2+i++*.12)+"s";g.append(l)});n.append(g)});
-    items.push([n,1800])}
-  MESSAGE.split(/\n\s*\n/).forEach(t=>{const w=el("div","msg");w.append(el("p","",t));items.push([w,1700])});
-  const team=el("section","team"), list=el("ul");
+  const items=[[el("h2","gold","Bienvenue en 2027 !"),1800]];
+  MESSAGE.split(/\n\s*\n/).forEach(t=>{const w=el("div","msg");w.append(el("p","",t));items.push([w,2600])});
+  const team=el("section","team"),list=el("ul");
   list.append(...ADMINS.map(n=>el("li","",n)));
-  team.append(el("p","","Avec toute notre affection,"),el("strong","","Leader Donatien"),el("p","","Administrateur principal"),list);
-  items.push([team,1500]);
+  team.append(el("p","","Avec toute notre affection,"),el("strong","","Leader Donatien"),list);
+  items.push([team,2200]);
   c.append(...items.map(i=>i[0]));
   show("wish");auto=true;nextAuto=performance.now()/1000+2;
-  $("#cta").textContent="💌 Partager les vœux";
+  follow=true;pos=0;goal=null;
   let at=200;
-  items.forEach(([node,dur])=>{later(()=>node.classList.add("show"),at);at+=dur});
-  later(()=>{$("#after").hidden=false;rain(60)},at);
+  items.forEach(([node,dur])=>{later(()=>{node.classList.add("show");goal=node},at);at+=dur});
+  later(()=>{$("#after").hidden=false;rain(60);goal=$("#replay")},at);
 }
 $("#seal").onclick=open_;
-$("#replay").onclick=()=>{reset();$("#seal").classList.remove("go");renderHome();show("home")};
-addEventListener("pointerdown",e=>{if($("#wish").classList.contains("on")&&!e.target.closest("button,dialog,.cal"))launch(e.clientX,Math.min(e.clientY,H*.85))});
+$("#replay").onclick=()=>{reset();$("#seal").classList.remove("go");$("#home").classList.remove("leaving");show("home")};
+addEventListener("pointerdown",e=>{if($("#wish").classList.contains("on")&&!e.target.closest("button,.cal"))launch(e.clientX,Math.min(e.clientY,H*.85))});
 
 /* ---------- janvier 2027 (le 1er est un vendredi) ---------- */
 const THOUGHTS=["Osez le premier pas : il compte plus que la perfection.","Prenez des nouvelles d'un membre de la communauté.","Écrivez un objectif, puis la première action pour l'atteindre.","Offrez un sourire : il revient souvent.","Prenez soin de votre santé, votre plus grand trésor.","Remerciez quelqu'un qui vous a soutenu.","Un petit progrès chaque jour fait une grande année.","Partagez une connaissance avec la communauté.","Apprenez une chose nouvelle aujourd'hui.","Protégez vos comptes : ne donnez jamais votre phrase secrète."];
@@ -326,31 +356,14 @@ const THOUGHTS=["Osez le premier pas : il compte plus que la perfection.","Prene
   $("#calNote").textContent="Touchez un jour pour découvrir sa pensée.";
 })();
 
-/* ---------- création et partage ---------- */
-const dlg=$("#dlg");
-document.querySelectorAll("[data-create]").forEach(b=>b.onclick=()=>{$("#status").textContent="";dlg.showModal()});
-$(".close").onclick=()=>dlg.close();
-$("#form").onsubmit=e=>e.preventDefault();
-const collect=()=>({to:clean($("#fTo").value,30)});
-const online=()=>SITE_URL||/^https?:$/.test(location.protocol);
-function makeLink(d){
-  const base=SITE_URL||location.href.split("#")[0];
-  return d.to?base+"#v="+enc({d:d.to}):base;
-}
-function ready(){
-  if(!online()){$("#status").textContent="Cette page est ouverte depuis un fichier. Mettez-la en ligne pour obtenir un lien partageable.";return null}
-  return collect();
-}
-$("#wa").onclick=()=>{const d=ready();if(!d)return;
-  const text="✨ "+(d.to?d.to+", les":"Les")+" administrateurs des *ÉLUS DU WEB3* ont une surprise du Nouvel An 2027 pour vous ! 🎆\nOuvrez-la ici 👇\n"+makeLink(d);
-  const u="https://wa.me/?text="+encodeURIComponent(text);
+/* ---------- partage : toujours les mêmes vœux, sans saisie de nom ---------- */
+const link=()=>SITE_URL||location.href.split("#")[0];
+function share(){
+  const u="https://wa.me/?text="+encodeURIComponent("✨ Les administrateurs des *ÉLUS DU WEB3* ont une surprise du Nouvel An 2027 pour vous et pour toute la communauté Pi Network ! 🎆\nOuvrez-la ici 👇\n"+link());
   if(!window.open(u,"_blank"))location.href=u;
-  $("#status").textContent="WhatsApp s'ouvre : choisissez le groupe ou le contact puis envoyez."};
-$("#copy").onclick=async()=>{const d=ready();if(!d)return;const u=makeLink(d);
-  try{await navigator.clipboard.writeText(u);$("#status").textContent="Lien copié ✔"}catch(e){$("#status").textContent="Copiez ce lien : "+u}};
-$("#preview").onclick=()=>{data=collect();dlg.close();reset();$("#seal").classList.remove("go");renderHome();show("home")};
-renderHome();
-if(data.broken)$("#cdTitle").textContent="Ce lien semble incomplet, mais la surprise reste là.";
+}
+document.querySelectorAll("[data-share]").forEach(b=>b.onclick=share);
+$("#copy").onclick=async()=>{try{await navigator.clipboard.writeText(link());$("#status").textContent="Lien copié ✔"}catch(e){$("#status").textContent="Copiez ce lien : "+link()}};
 document.fonts&&document.fonts.load("600 40px Cg");
 </script>
 </body>

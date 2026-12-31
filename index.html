@@ -8,12 +8,6 @@
 <meta property="og:title" content="LES ÉLUS DU WEB3 · Bonne année 2027 ✨">
 <meta property="og:description" content="Touchez pour découvrir les vœux de vos administrateurs.">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://les-elus-du-web3-2027.onrender.com/">
-<meta property="og:image" content="https://les-elus-du-web3-2027.onrender.com/enveloppe-2027.jpg">
-<meta property="og:image:type" content="image/jpeg">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#04081a">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%2304081a'/%3E%3Cpath d='M16 4l3 9 9 3-9 3-3 9-3-9-9-3 9-3z' fill='%23f5cd6b'/%3E%3C/svg%3E">
 <style>
@@ -116,41 +110,12 @@ dialog .actions{margin-bottom:0}
 #snd{position:fixed;z-index:4;top:max(10px,env(safe-area-inset-top));right:10px;width:44px;height:44px;border-radius:50%;background:rgba(7,7,11,.6);border:1px solid rgba(245,205,107,.4)}
 #home,#wish{padding-top:max(62px,env(safe-area-inset-top))}
 @media (orientation:landscape) and (max-height:560px){.seal{width:34vh}.seal span{font-size:11vh}.teaser{font-size:22px;margin:0}.hint{margin-top:14px}}
-.sealed #home{visibility:hidden}
-#env{position:fixed;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px;padding:20px;text-align:center;transition:opacity .7s}
-#env.gone{opacity:0;pointer-events:none}
-#envBtn{position:relative;width:min(88vw,62vh,430px);animation:breathe 2.6s ease-in-out infinite}
-#envBtn svg{display:block;width:100%;height:auto;overflow:visible;filter:drop-shadow(0 0 26px rgba(245,205,107,.55))}
-#flap{transform-box:fill-box;transform-origin:50% 0;transition:transform .7s ease-in}
-#letter,#wax{transition:transform .8s .55s cubic-bezier(.2,.8,.2,1),opacity .3s}
-#env.open #envBtn{animation:none}
-#env.open #envBtn .finger{display:none}
-#env.open #flap{transform:scaleY(-.75)}
-#env.open #wax,#env.open #edge{opacity:0}
-#env.open #letter{transform:translateY(-120px)}
 @media (prefers-reduced-motion:reduce){.finger{transform:rotate(-35deg)}*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0ms!important;animation-iteration-count:1!important}.gold{background-position:45% 0}}
 </style>
 </head>
 <body>
 <canvas id="fx" aria-hidden="true"></canvas>
 <button id="snd" aria-label="Couper le son" aria-pressed="true">🔊</button>
-
-<div id="env">
-  <p class="dedi"><b>LES ÉLUS DU WEB3</b>et à la communauté Pi Network</p>
-  <button id="envBtn" aria-label="Ouvrir l'enveloppe">
-    <svg viewBox="0 0 300 200" aria-hidden="true">
-      <rect width="300" height="200" rx="10" fill="#c99a3c"/>
-      <g id="letter"><rect x="22" y="18" width="256" height="166" rx="8" fill="#0c1a44" stroke="#f5cd6b" stroke-width="3"/><text x="150" y="78" text-anchor="middle" font-family="Cg,serif" font-weight="600" font-size="52" fill="#ffe7a3">2027</text></g>
-      <path d="M0 8L150 122L300 8V190Q300 200 290 200H10Q0 200 0 190Z" fill="#fff6dc"/>
-      <path d="M2 198L122 101M298 198L178 101" stroke="#d9a43e" stroke-width="2" fill="none"/>
-      <path id="edge" d="M1 9L150 122L299 9" stroke="#c8922f" stroke-width="2" fill="none"/>
-      <g id="flap"><path d="M0 8Q0 0 10 0H290Q300 0 300 8L150 123Z" fill="#f7dc93" stroke="#c8922f" stroke-width="2"/></g>
-      <g id="wax"><circle cx="150" cy="114" r="30" fill="#0c1a44" stroke="#f5cd6b" stroke-width="3"/><text x="150" y="122" text-anchor="middle" font-family="Cg,serif" font-weight="600" font-size="23" fill="#ffe7a3">2027</text></g>
-    </svg>
-    <i class="finger" aria-hidden="true">👆</i>
-  </button>
-  <p class="hint" style="margin:0">Touchez l'enveloppe ✉️</p>
-</div>
 
 <main id="home" class="screen on">
   <div>
@@ -395,13 +360,6 @@ function reveal(){
   later(()=>{$("#after").hidden=false;rain(60);goal=$("#replay")},at);
 }
 $("#seal").onclick=open_;
-document.body.classList.add("sealed");
-$("#envBtn").onclick=()=>{const e=$("#env");if(e.classList.contains("open"))return;e.classList.add("open");if(navigator.vibrate)navigator.vibrate(30);
-  /* une fois ouvert, le rabat passe derrière la lettre */
-  setTimeout(()=>e.querySelector("svg").insertBefore($("#flap"),$("#letter")),360);
-  setTimeout(()=>{for(let i=0;i<3;i++)burst(W*(.25+i*.25),H*(.22+(i%2)*.08),50,.5)},900);
-  setTimeout(()=>{e.classList.add("gone");document.body.classList.remove("sealed")},1900);
-  setTimeout(()=>e.remove(),2700)};
 $("#replay").onclick=()=>{reset();$("#seal").classList.remove("go");$("#home").classList.remove("leaving");show("home")};
 addEventListener("pointerdown",e=>{if($("#wish").classList.contains("on")&&!e.target.closest("button,.cal"))launch(e.clientX,Math.min(e.clientY,H*.85))});
 
@@ -420,7 +378,7 @@ const THOUGHTS=["Osez le premier pas : il compte plus que la perfection.","Prene
 })();
 
 /* ---------- partage : toujours les mêmes vœux, sans saisie de nom ---------- */
-const link=()=>SITE_URL||location.href.split(/[?#]/)[0]+"?enveloppe";
+const link=()=>SITE_URL||location.href.split("#")[0];
 function share(){
   const u="https://wa.me/?text="+encodeURIComponent("✨ Les administrateurs des *ÉLUS DU WEB3* ont une surprise du Nouvel An 2027 pour vous et pour la communauté Pi Network ! 🎆\nOuvrez-la ici 👇\n"+link());
   if(!window.open(u,"_blank"))location.href=u;
